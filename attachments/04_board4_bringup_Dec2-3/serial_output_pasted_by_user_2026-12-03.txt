@@ -1,0 +1,57 @@
+Serial console output that Yanheng pasted into the chat on 2026-12-03 (Central time). Copied verbatim from the chat transcript.
+
+===== pasted at 2026-12-03 15:26 =====
+
+
+<pasted_content id="f711">
+> SCAN
+  ACK,0x18
+  ACK,0x60
+  OK,SCAN
+> CLOCK 12000000
+  INFO,CLOCK_TARGET_HZ,12000000
+  INFO,CLOCK_RESULT,REGISTER_READBACK_AND_PLL_STATUS_ONLY
+  INFO,CODEC_HELD_RESET,RUN_INIT_BEFORE_CAPTURE
+  OK,CLOCK,12000000
+> RF 10000000 1000
+  (no reply
+</pasted_content id="f711">
+
+
+===== pasted at 2026-12-03 15:28 =====
+
+
+<pasted_content id="f711">
+  OK,HELP
+> SCAN
+  ACK,0x18
+  ACK,0x60
+  OK,SCAN
+> CLOCK 10000000
+  INFO,CLOCK_TARGET_HZ,10000000
+  INFO,CLOCK_RESULT,REGISTER_READBACK_AND_PLL_STATUS_ONLY
+  INFO,CODEC_HELD_RESET,RUN_INIT_BEFORE_CAPTURE
+  OK,CLOCK,10000000
+> RF 13560000 1000
+  (no reply)
+</pasted_content id="f711">
+
+
+===== pasted at 2026-12-03 15:38 =====
+
+
+<pasted_content id="f711">
+ SCAN
+  ACK,0x18
+  ACK,0x60
+  OK,SCAN
+> CLOCK 10000000
+  INFO,CLOCK_TARGET_HZ,10000000
+  INFO,CLOCK_RESULT,REGISTER_READBACK_AND_PLL_STATUS_ONLY
+  INFO,CODEC_HELD_RESET,RUN_INIT_BEFORE_CAPTURE
+  OK,CLOCK,10000000
+> RF 13560000 1000
+  (no reply)
+</pasted_content id="f711">
+
+

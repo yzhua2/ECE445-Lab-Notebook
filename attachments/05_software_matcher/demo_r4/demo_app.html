@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team 21 Demo Console</title>
+<style>
+/* Layout: header with link status, a row of three hardware cards, a wide simulator card, then the serial log. */
+:root{
+  --bg:#eef2f1; --panel:#ffffff; --fg:#122019; --muted:#5b6c65; --line:#d2dcd8;
+  --accent:#0f7a63; --accent-fg:#ffffff; --accent-soft:#d9efe9;
+  --good:#1d8a4e; --bad:#c2412b; --warn:#b7860b;
+  --c-before:#9aa6a1; --c-after:#0f7a63;
+  --display:"Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:-apple-system,"Segoe UI",system-ui,sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1513; --panel:#17201d; --fg:#e2ebe7; --muted:#93a39d; --line:#2a3632;
+  --accent:#3cc2a0; --accent-fg:#06231b; --accent-soft:#173a31;
+  --good:#4cc37f; --bad:#ff7d63; --warn:#e8b53a; --c-before:#6e7b76; --c-after:#3cc2a0; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,2vw) 40px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-size:1.5rem;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:2px 0 0;font-size:.92rem}
+.link{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px}
+.led{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.led.ok{background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 25%,transparent)}
+.led.bad{background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 25%,transparent)}
+.link span{font-family:var(--mono);font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h2{font-family:var(--display);font-size:1.05rem;margin:0;font-weight:600}
+.card .what{color:var(--muted);font-size:.86rem;margin:-6px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:9px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
+button:disabled{opacity:.5;cursor:wait}
+.readout{display:flex;flex-wrap:wrap;gap:18px;align-items:baseline}
+.big{font-family:var(--mono);font-size:2rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.unit{font-size:1rem;color:var(--muted);margin-left:4px;font-weight:400}
+.kv{display:flex;flex-direction:column}
+.kv small{color:var(--muted);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.kv b{font-family:var(--mono);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.probe{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.probe b{color:var(--fg)}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.chip .name{font-weight:600}
+.chip .addr{font-family:var(--mono);color:var(--muted);font-size:.85rem}
+.pill{font-family:var(--mono);font-size:.8rem;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--bg);color:var(--muted)}
+.pill.ok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.wide{grid-column:1/-1}
+.simtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.stats{display:flex;flex-wrap:wrap;gap:22px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.chart{min-width:0}
+.chart h3{font-size:.9rem;margin:0 0 4px;font-weight:600}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:var(--mono);font-size:.8rem;max-height:220px;overflow:auto;white-space:pre-wrap}
+.log .c{color:var(--accent);font-weight:600}
+.log .e{color:var(--bad)}
+.hint{font-size:.85rem;color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Team 21 · Adaptive Matcher</h1>
+      <p class="sub">4th-revision RF board, on-board STM32F072 running our firmware. Commands go over USART3 through the Nucleo's ST-LINK.</p>
+    </div>
+    <div class="link"><i class="led" id="led"></i><span id="port">not connected</span><button id="reconnect">Reconnect</button></div>
+  </header>
+  <div class="hint" id="hint" hidden>No reply from the board. Replug the Nucleo USB, wait 5 s, then press Reconnect.</div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>U3 clock output</h2>
+      <p class="what">Si5351 CLK2, the codec master clock. Set from the PC, checked on the scope.</p>
+      <div class="btns" id="clkbtns">
+        <button data-p="clk6" data-v="6">6 MHz</button>
+        <button data-p="clk8" data-v="8">8 MHz</button>
+        <button data-p="clk10" data-v="10">10 MHz</button>
+      </div>
+      <div class="readout"><span class="big" id="clk">--<span class="unit">MHz</span></span></div>
+      <div class="probe">Scope probe: <b>R62</b> · ground clip: <b>J102 pin 3</b></div>
+    </section>
+
+    <section class="card">
+      <h2>RF and LO for the mixers</h2>
+      <p class="what">Si5351 CLK1 = RF drive, CLK0 = LO. They differ by 1 kHz, the IF the codec samples.</p>
+      <div class="btns" id="rfbtns">
+        <button data-p="rf1356">13.56 MHz</button>
+        <button data-p="rf10">10.00 MHz</button>
+        <button data-p="rfoff">Off</button>
+      </div>
+      <div class="readout">
+        <div class="kv"><small>RF</small><b id="rf">--</b></div>
+        <div class="kv"><small>LO</small><b id="lo">--</b></div>
+        <div class="kv"><small>IF</small><b id="if">--</b></div>
+      </div>
+      <div class="probe">Scope: RF at <b>C34</b>, LO at <b>TP4</b></div>
+    </section>
+
+    <section class="card">
+      <h2>Board check</h2>
+      <p class="what">I²C scan from the on-board MCU.</p>
+      <div class="btns"><button data-p="hello" class="primary">Scan I²C</button></div>
+      <div class="chips">
+        <div class="chip"><div><div class="name">U3 · Si5351 clock</div><div class="addr">0x60</div></div><span class="pill" id="u3">--</span></div>
+        <div class="chip"><div><div class="name">U4 · TLV320AIC3204 codec</div><div class="addr">0x18</div></div><span class="pill" id="u4">--</span></div>
+      </div>
+      <div class="probe" id="fw">Firmware: --</div>
+    </section>
+
+    <section class="card wide">
+      <h2>Auto-matching algorithm (simulator)</h2>
+      <p class="what">Coarse 7×7 grid over both varactor biases, then a local pattern search. Runs on the circuit model until the measurement chain is back.</p>
+      <div class="simtop">
+        <label for="scen">Scenario</label>
+        <select id="scen"></select>
+        <button class="primary" id="tune">Run auto-match</button>
+      </div>
+      <div class="stats">
+        <div class="kv"><small>|S11| before</small><b id="s0">--</b></div>
+        <div class="kv"><small>|S11| after</small><b id="s1">--</b></div>
+        <div class="kv"><small>Improvement</small><b id="sg">--</b></div>
+        <div class="kv"><small>Measurements</small><b id="sn">--</b></div>
+        <div class="kv"><small>Bias (series, shunt)</small><b id="sb">--</b></div>
+        <div class="kv"><small>Goal: ≥6 dB or ≤−10 dB</small><b id="sp">--</b></div>
+      </div>
+      <div class="charts">
+        <div class="chart"><h3>|S11| vs frequency</h3>
+          <div class="legend"><span><i style="background:var(--c-before)"></i>before</span><span><i style="background:var(--c-after)"></i>after auto-match</span></div>
+          <svg id="ch1" viewBox="0 0 520 280" role="img" aria-label="S11 versus frequency"></svg></div>
+        <div class="chart"><h3>Best |S11| so far vs measurement number</h3>
+          <div class="legend"><span><i style="background:var(--c-before)"></i>each measurement</span><span><i style="background:var(--c-after)"></i>best so far</span></div>
+          <svg id="ch2" viewBox="0 0 520 280" role="img" aria-label="Convergence"></svg></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="log" id="log" aria-live="polite"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const logEl = $("log");
+function log(text, cls){ const d=document.createElement("div"); if(cls) d.className=cls; d.textContent=text; logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; }
+async function post(path, body){
+  const r = await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+  return r.json();
+}
+function setLink(ok, port){
+  $("led").className = "led " + (ok ? "ok" : "bad");
+  $("port").textContent = port || "no port";
+  $("hint").hidden = ok;
+}
+const mhz = hz => (hz/1e6).toFixed(hz % 1000 ? 6 : 3) + " MHz";
+
+const RF_TARGET = {rf1356:[13560000,13561000], rf10:[10000000,10001000]};
+async function preset(name, btn){
+  if(RF_TARGET[name]){ // show the requested setting right away; the scope confirms it
+    const [rf,lo] = RF_TARGET[name];
+    $("rf").textContent = mhz(rf); $("lo").textContent = mhz(lo); $("if").textContent = (lo-rf) + " Hz";
+  }
+  document.querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{
+    const res = await post("/api/preset",{name});
+    if(res.error){ log("ERROR " + res.error, "e"); return; }
+    let any = false;
+    for(const r of res.results){
+      log("> " + r.cmd, "c");
+      if(!r.lines.length) log("  (no reply)", "e");
+      r.lines.forEach(l => log("  " + l, l.startsWith("ERROR") ? "e" : ""));
+      if(r.lines.length) any = true;
+      apply(r);
+    }
+    setLink(any, $("port").textContent);
+    if(btn && res.ok){
+      btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("on"));
+      btn.classList.add("on");
+    }
+  } finally { document.querySelectorAll("button").forEach(b=>b.disabled=false); }
+}
+function apply(r){
+  for(const l of r.lines){
+    const p = l.split(",");
+    if(p[0]==="OK" && p[1]==="CLOCK"){ $("clk").innerHTML = (p[2]==="OFF" ? "off" : (Number(p[2])/1e6).toString()) + '<span class="unit">MHz</span>'; }
+    if(p[0]==="INFO" && p[1]==="RF_TARGET_HZ") $("rf").textContent = mhz(+p[2]);
+    if(p[0]==="INFO" && p[1]==="LO_TARGET_HZ") $("lo").textContent = mhz(+p[2]);
+    if(p[0]==="INFO" && p[1]==="IF_NOMINAL_HZ") $("if").textContent = (+p[2]) + " Hz";
+    if(p[0]==="OK" && p[1]==="RF" && p[2]==="OFF"){ $("rf").textContent=$("lo").textContent=$("if").textContent="off"; }
+    if((p[0]==="ACK"||p[0]==="NACK") && p[1]){
+      const id = p[1].toLowerCase()==="0x60" ? "u3" : p[1].toLowerCase()==="0x18" ? "u4" : null;
+      if(id){ const el=$(id); el.textContent = p[0]==="ACK" ? "ACK" : "no reply"; el.className = "pill " + (p[0]==="ACK" ? "ok" : "bad"); }
+    }
+    if(p[0]==="U4_BENCH") $("fw").textContent = "Firmware: " + l;
+  }
+}
+document.querySelectorAll("button[data-p]").forEach(b => b.addEventListener("click", () => preset(b.dataset.p, b)));
+$("reconnect").addEventListener("click", async () => {
+  const r = await post("/api/reconnect");
+  log(r.msg, r.ok ? "" : "e"); setLink(r.ok, r.port);
+  if(r.ok) preset("hello");
+});
+
+/* ---- charts ---- */
+const NS="http://www.w3.org/2000/svg";
+function mk(svg,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;}
+function niceTicks(lo,hi,n){const span=hi-lo, step0=span/n, mag=10**Math.floor(Math.log10(step0)); const step=[1,2,5,10].map(m=>m*mag).find(s=>span/s<=n)||mag*10; const out=[]; for(let v=Math.ceil(lo/step)*step; v<=hi+1e-9; v+=step) out.push(+v.toFixed(10)); return out;}
+function chart(svg, series, opt){
+  svg.innerHTML="";
+  const W=520,H=280,L=52,R=14,T=12,B=40;
+  const xs=series.flatMap(s=>s.pts.map(p=>p[0])), ys=series.flatMap(s=>s.pts.map(p=>p[1]));
+  const x0=Math.min(...xs), x1=Math.max(...xs);
+  let y0=Math.min(...ys), y1=Math.max(...ys,0); y0=Math.floor(y0/5)*5; y1=Math.ceil(y1/5)*5; if(y1===y0) y1=y0+5;
+  const X=v=>L+(v-x0)/(x1-x0||1)*(W-L-R), Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);
+  for(const t of niceTicks(y0,y1,6)){ mk(svg,"line",{x1:L,x2:W-R,y1:Y(t),y2:Y(t),stroke:"var(--line)","stroke-width":1}); mk(svg,"text",{x:L-6,y:Y(t)+4,"text-anchor":"end"},t); }
+  for(const t of niceTicks(x0,x1,6)){ mk(svg,"text",{x:X(t),y:H-B+16,"text-anchor":"middle"},opt.xfmt(t)); }
+  mk(svg,"text",{x:(L+W-R)/2,y:H-6,"text-anchor":"middle"},opt.xlabel);
+  mk(svg,"text",{x:12,y:(T+H-B)/2,"text-anchor":"middle",transform:`rotate(-90 12 ${(T+H-B)/2})`},"dB");
+  if(opt.mark!=null){ mk(svg,"line",{x1:X(opt.mark),x2:X(opt.mark),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"4 4"}); mk(svg,"text",{x:X(opt.mark)+4,y:T+12},opt.markLabel); }
+  for(const s of series){
+    if(s.dots){ s.pts.forEach(p=>mk(svg,"circle",{cx:X(p[0]),cy:Y(p[1]),r:2.2,fill:s.color,opacity:.7})); continue; }
+    mk(svg,"path",{d:s.pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join(""),fill:"none",stroke:s.color,"stroke-width":s.w||2.2,"stroke-linejoin":"round"});
+  }
+}
+async function tune(){
+  const b=$("tune"); b.disabled=true; b.textContent="Running…";
+  try{
+    const r = await post("/api/tune",{scenario:$("scen").value});
+    if(r.error){ log("Simulator error: "+r.error,"e"); return; }
+    $("s0").textContent=r.start_db.toFixed(1)+" dB"; $("s1").textContent=r.final_db.toFixed(1)+" dB";
+    $("sg").textContent=r.gain_db.toFixed(1)+" dB"; $("sn").textContent=r.evaluations;
+    $("sb").textContent=`${(r.final_bias[0]/1000).toFixed(2)} V, ${(r.final_bias[1]/1000).toFixed(2)} V`;
+    $("sp").textContent=r.pass?"met":"not met"; $("sp").style.color=r.pass?"var(--good)":"var(--bad)";
+    chart($("ch1"),[{pts:r.sweep_before,color:"var(--c-before)"},{pts:r.sweep_after,color:"var(--c-after)",w:2.6}],
+      {xfmt:v=>(v/1e6).toFixed(1), xlabel:"Frequency (MHz)", mark:r.freq_hz, markLabel:"13.56 MHz"});
+    let best=Infinity; const each=[],run=[];
+    r.history.forEach((h,i)=>{ each.push([i+1,h[2]]); best=Math.min(best,h[2]); run.push([i+1,best]); });
+    const coarseEnd = r.history.filter(h=>h[3]==="coarse").length + 1;
+    chart($("ch2"),[{pts:each,color:"var(--c-before)",dots:true},{pts:run,color:"var(--c-after)",w:2.6}],
+      {xfmt:v=>Math.round(v), xlabel:"Measurement number", mark:coarseEnd+0.5, markLabel:"grid → fine search"});
+    log(`Auto-match [${r.scenario}]: ${r.start_db.toFixed(1)} dB → ${r.final_db.toFixed(1)} dB in ${r.evaluations} measurements`);
+  } finally { b.disabled=false; b.textContent="Run auto-match"; }
+}
+$("tune").addEventListener("click", tune);
+
+(async () => {
+  const info = await (await fetch("/api/info")).json();
+  setLink(info.open, info.port);
+  info.scenarios.forEach(s => { const o=document.createElement("option"); o.value=o.textContent=s; $("scen").appendChild(o); });
+  tune();
+  if(info.open) preset("hello");
+})();
+</script>
+</body>
+</html>

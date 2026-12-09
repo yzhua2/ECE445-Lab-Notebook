@@ -1,0 +1,63 @@
+{
+  "created_utc": "2026-11-04T20:07:35.525388+00:00",
+  "source": "serial_hardware_capture",
+  "port": "COM4",
+  "firmware_banner": "U4_BENCH,NUCLEO_F072RB,REV_A1,2.1",
+  "firmware_target": "NUCLEO-F072RB with Rev A1 RF board; mixers absent",
+  "frames": 2048,
+  "nominal_fs_hz": 48000,
+  "analysis_fs_hz": 48000.0,
+  "fs_basis": "nominal_not_measured",
+  "input_source": "nucleo_dac",
+  "generator_vpp_user_reported": null,
+  "dac_settings_acknowledged": {
+    "requested_hz": 2000,
+    "requested_mvpp": 100,
+    "acknowledgement": "OK,TONE,2000,100"
+  },
+  "input_vpp_measured": null,
+  "expected_tone_hz": 2000.0,
+  "active_channel": "left",
+  "metrics": {
+    "left": {
+      "dc_mean_counts": -115.244140625,
+      "ac_rms_counts": 913.0703803633747,
+      "peak_to_peak_counts": 2603,
+      "near_fullscale_samples": 0,
+      "estimated_tone_hz": 2000.7642595965078,
+      "tone_error_percent": 0.03821297982539136,
+      "functional_checks": {
+        "signal_above_32_counts_pp": true,
+        "no_near_fullscale_samples": true,
+        "tone_within_2_percent": true
+      }
+    },
+    "right": {
+      "dc_mean_counts": -146.45458984375,
+      "ac_rms_counts": 0.8986146171798847,
+      "peak_to_peak_counts": 6,
+      "near_fullscale_samples": 0,
+      "estimated_tone_hz": 59.531839825959096,
+      "tone_error_percent": 97.02340800870203,
+      "functional_checks": {
+        "signal_above_32_counts_pp": false,
+        "no_near_fullscale_samples": true,
+        "tone_within_2_percent": false
+      }
+    }
+  },
+  "functional_data_checks_passed": true,
+  "hardware_certified": false,
+  "initialization_log": [
+    "OK,INIT,SI5351"
+  ],
+  "session_log": "C:\\Users\\xinya\\Documents\\ChatGPT\\ECE445\\U4_Benchmark_RevA1\\release\\v2_1\\NanoVNA_Demo\\results\\gui_session_20261104_140441_100795_67fc7c\\serial.log",
+  "samples_sha256": "629f97ac536620ef744d84428d8bdfaffec866955b04bbd5c60eb42ba7d00552",
+  "limitations": [
+    "2048-frame burst, not continuous real-time streaming",
+    "Input amplitude is requested/user-reported, not a measured or calibrated Vpp",
+    "ADC counts are not calibrated volts",
+    "No RF, S11/S21, or full-codec validation",
+    "Frequency axis uses nominal sample rate unless measured WCLK supplied"
+  ]
+}

@@ -1,0 +1,5 @@
+Retrospective data checks; no physical experiment performed.
+1kHz original samples SHA-256 matches report.json: True
+2kHz original samples SHA-256 matches report.json: True
+R4 captures checked: 21, each 2048 frames x 2 channels
+Simulator records: 439; five labeled runs

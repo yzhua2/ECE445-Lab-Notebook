@@ -1,0 +1,5 @@
+R23,1,470,Resistor_SMD:R_0603_1608Metric,RT0603BRD07470RL,装配,,0603 1%电阻套装：需盘点此阻值,设计0.1%；历史1%套装未达到设计精度,继承R2的选型；采购/收货状态未确认,https://www.digikey.com/en/products/detail/yageo/RT0603BRD07470RL/1072540
+"R28, R32, R38, R42, R52, R55",6,15k,Resistor_SMD:R_0603_1608Metric,CRCW060315K0FKEA,装配,,0603 1%电阻套装：需盘点此阻值,阻值/封装可对照；套装具体MPN与数量未确认,继承R2的选型；采购/收货状态未确认,https://www.digikey.com/en/products/detail/vishay-dale/CRCW060315K0FKEA/1179942
+R31,1,27,Resistor_SMD:R_0603_1608Metric,RT0603BRD0727RL,装配,,0603 1%电阻套装：需盘点此阻值,设计0.1%；历史1%套装未达到设计精度,继承R2的选型；采购/收货状态未确认,https://www.digikey.com/en/products/detail/yageo/RT0603BRD0727RL/1072412
+R23,470,Resistor_SMD:R_0603_1608Metric,RT0603BRD07470RL,RT0603BRD07470RL,,装配,0603 1%电阻套装：需盘点此阻值,设计0.1%；历史1%套装未达到设计精度,继承R2的选型；采购/收货状态未确认,沿用现有精度选型。,https://www.digikey.com/en/products/detail/yageo/RT0603BRD07470RL/1072540
+R31,27,Resistor_SMD:R_0603_1608Metric,RT0603BRD0727RL,RT0603BRD0727RL,,装配,0603 1%电阻套装：需盘点此阻值,设计0.1%；历史1%套装未达到设计精度,继承R2的选型；采购/收货状态未确认,沿用现有精度选型。,https://www.digikey.com/en/products/detail/yageo/RT0603BRD0727RL/1072412

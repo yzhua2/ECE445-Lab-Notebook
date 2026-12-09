@@ -1,0 +1,6 @@
+scenario,start_db,final_db,improvement_db,logged_evaluations,series_mv,shunt_mv
+nominal,-0.264,-46.683,46.419,101,7375,3757
+closer,-0.557,-16.627,16.07,77,6959,8000
+farther,-0.126,-11.842,11.716,81,7506,3000
+tissue,-0.203,-21.566,21.363,99,7505,3000
+far_tissue,-0.123,-9.868,9.745,81,7506,3000
